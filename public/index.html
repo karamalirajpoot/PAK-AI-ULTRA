@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ur">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PAK AI ULTRA</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#08111f;color:#eef5ff;font-family:Arial,sans-serif;display:flex;justify-content:center;min-height:100vh}
+.app{width:100%;max-width:720px;display:flex;flex-direction:column;padding:18px}
+.top{text-align:center;padding:18px 8px}
+.top h1{margin:0;color:#53a6ff}
+.top p{color:#a8bad0}
+.chat{flex:1;min-height:48vh;border:1px solid #203550;border-radius:16px;padding:14px;overflow:auto;background:#0d1a2b}
+.msg{padding:12px 14px;border-radius:13px;margin:9px 0;white-space:pre-wrap;line-height:1.5;max-width:92%}
+.user{background:#15518a;margin-left:auto}
+.ai{background:#172a40;margin-right:auto}
+.controls{display:flex;gap:8px;margin-top:12px}
+.controls textarea{flex:1;resize:vertical;min-height:52px;max-height:140px;border-radius:12px;padding:12px;background:#12243a;color:white;border:1px solid #294562;font-size:16px}
+.controls button{border:0;border-radius:12px;background:#1685e8;color:white;padding:0 18px;font-weight:bold}
+.note{font-size:12px;color:#91a7bf;text-align:center;margin-top:9px}
+</style>
+</head>
+<body>
+<main class="app">
+<header class="top">
+<h1>PAK AI ULTRA</h1>
+<p>آپ کا AI معاون — اردو، Roman Urdu اور English</p>
+</header>
+
+<section id="chat" class="chat">
+<div class="msg ai">السلام علیکم! میں PAK AI ULTRA ہوں۔ اپنا سوال لکھیں۔</div>
+</section>
+
+<form id="form" class="controls">
+<textarea id="prompt" placeholder="اپنا سوال یہاں لکھیں..." required></textarea>
+<button id="send">Send</button>
+</form>
+
+<div class="note">PAK AI ULTRA — Cloudflare AI Connection</div>
+</main>
+
+<script>
+const form=document.getElementById('form');
+const promptBox=document.getElementById('prompt');
+const chat=document.getElementById('chat');
+const send=document.getElementById('send');
+
+function add(text,who){
+const d=document.createElement('div');
+d.className='msg '+who;
+d.textContent=text;
+chat.appendChild(d);
+chat.scrollTop=chat.scrollHeight;
+return d;
+}
+
+form.addEventListener('submit',async e=>{
+e.preventDefault();
+
+const message=promptBox.value.trim();
+if(!message)return;
+
+add(message,'user');
+promptBox.value='';
+send.disabled=true;
+
+const pending=add('جواب تیار ہو رہا ہے…','ai');
+
+try{
+const r=await fetch('/api/chat',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({message})
+});
+
+const data=await r.json();
+
+if(!r.ok)throw new Error(data.error||'Request failed');
+
+pending.textContent=data.reply||'جواب موصول نہیں ہوا۔';
+
+}catch(err){
+pending.textContent='خرابی: '+err.message;
+}finally{
+send.disabled=false;
+}
+});
+</script>
+</body>
+  </html>
