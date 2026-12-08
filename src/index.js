@@ -63,6 +63,6 @@ export default {
       }
     }
 
-    return new Response("PAK AI ULTRA");
+    return env.ASSETS.fetch(request);
   }
 };
