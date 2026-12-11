@@ -44,20 +44,21 @@ export default {
 
         if (!response.ok) {
           return Response.json(
-            { error: "AI service error." },
+            { error: result.error?.message || "OpenAI API request failed." },
             { status: 502 }
           );
         }
 
-        const reply = (result.output || [])
-          .flatMap(item => item.content || [])
-          .find(item => item.type === "output_text")?.text || "";
+        const reply = result.output_text ||
+          (result.output || [])
+            .flatMap(item => item.content || [])
+            .find(item => item.type === "output_text")?.text || "";
 
         return Response.json({ reply });
 
       } catch (error) {
         return Response.json(
-          { error: "Server error." },
+          { error: "Server error: " + error.message },
           { status: 500 }
         );
       }
